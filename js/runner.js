@@ -41,7 +41,8 @@ function hud(){
  day.textContent=String(d).padStart(3,'0');best.textContent=String(Math.max(record,d)).padStart(3,'0')
  cash.textContent='₩ '+fmt(balance)
 }
-function jump(){
+function jump(restart=false){
+ if(mode===2 && (restart!==true || performance.now()-crashAt<800))return
  if(mode!==1){
  resetReceipt();study=rules.study.initial;gpa=rules.study.gpa;reviewMessage="";academics.hidden=false;payDay=rules.payday.first;rentDay=rules.rent.first;mode=1;t=earned=spent=y=v=dist=0;d=next=1;balance=rules.initial;duck=false;items=[];notes=[]
  intro.hidden=end.hidden=start.hidden=true;statusLine.hidden=stats.hidden=false;touch.hidden=!matchMedia('(pointer:coarse)').matches&&!navigator.maxTouchPoints
@@ -50,9 +51,10 @@ function jump(){
  if(!y&&!duck){v=640;y=.1;beep(700)}
 }
 function crouch(){duck=true;if(y)v=-850}
-start.onclick=jump;game.onpointerdown=up.onpointerdown=jump;down.onpointerdown=crouch
+start.onclick=()=>jump(true);game.onpointerdown=up.onpointerdown=jump;down.onpointerdown=crouch
 for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>duck=false)
 onkeydown=e=>{
+ if(mode===2&&e.code==='Enter'){e.preventDefault();if(!e.repeat)jump(true);return}
  if(!['Space','ArrowUp','ArrowDown'].includes(e.code))return
  e.preventDefault();if(!e.repeat)e.code==='ArrowDown'?crouch():jump()
 }
@@ -63,7 +65,7 @@ function pay(name,n){
  notes.unshift({text:name+' '+(n>0?'+':'')+fmt(n),time:t});beep(n>0?960:150);hud()
  if(balance<=0){
  crashAt=performance.now();fallHeight=y;mode=2;record=Math.max(record,d);try{localStorage.noMoney=record}catch{}
- academics.hidden=statusLine.hidden=stats.hidden=touch.hidden=true;end.hidden=start.hidden=false;start.textContent='↻  다시 살아가기'
+ academics.hidden=statusLine.hidden=stats.hidden=touch.hidden=true;end.hidden=start.hidden=false;start.textContent='↻  다시 살아가기  [Enter]'
  receipt(name,n)
  document.body.classList.remove('dark');items=[];notes=[];y=0
  }
